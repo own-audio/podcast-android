@@ -1,9 +1,10 @@
 name: Release
 
-# A tag v* builds the release APKs of both flavours and the play bundle, numbered by the commit
-# count, and attaches the foss APK and the bundle to the tag's GitHub release. Signed only when
-# the four ANDROID_* repository secrets exist; otherwise everything is built unsigned. See
-# docs/release.md.
+# A tag v* builds the release APKs of both flavours and the play bundle with the version in
+# gradle.properties, and attaches the foss APK and the bundle to the tag's GitHub release. Signed
+# only when the four ANDROID_* repository secrets exist; otherwise everything is built unsigned.
+# F-Droid builds the same foss APK from the tag and ships ours only if the two match byte for
+# byte, so nothing here may make the build differ from a plain ./gradlew. See docs/release.md.
 
 on:
   push:
@@ -21,8 +22,6 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # versionCode is the commit count
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -30,6 +29,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: true
+
+      - name: Version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          name=$(sed -n 's/^app.versionName=//p' gradle.properties)
+          code=$(sed -n 's/^app.versionCode=//p' gradle.properties)
+          if ! [[ "$name" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "::error::app.versionName=$name is not major.minor.patch"; exit 1
+          fi
+          want=$(( 10#${BASH_REMATCH[1]} * 10000 + 10#${BASH_REMATCH[2]} * 100 + 10#${BASH_REMATCH[3]} ))
+          if [ "$TAG" != "v$name" ]; then
+            echo "::error::tag $TAG, but gradle.properties has app.versionName=$name"; exit 1
+          fi
+          if [ "$code" != "$want" ]; then
+            echo "::error::app.versionCode=$code, but $name needs $want"; exit 1
+          fi
+          echo "versionName $name, versionCode $code"
 
       - name: Signing key
         env:
@@ -53,10 +70,7 @@ jobs:
           } > keystore.properties
 
       - name: Build
-        run: |
-          code=$(git rev-list --count HEAD)
-          echo "versionCode $code"
-          ./gradlew assemblePlayRelease assembleFossRelease bundlePlayRelease -Papp.versionCode="$code"
+        run: ./gradlew assemblePlayRelease assembleFossRelease bundlePlayRelease
 
       - name: APK size
         run: tools/apk-size.sh

@@ -149,7 +149,7 @@ def cmd_upload():
         sys.exit("usage: play.py upload <internal|alpha|beta|production> [--draft]")
     track, draft = sys.argv[2], "--draft" in sys.argv
     if not BUNDLE.exists():
-        sys.exit(f"no bundle at {BUNDLE}: ./gradlew :app:bundlePlayRelease -Papp.versionCode=$(git rev-list --count HEAD)")
+        sys.exit(f"no bundle at {BUNDLE}: ./gradlew :app:bundlePlayRelease")
     edit_id = edit()
     bundle = call("POST", f"{UPLOAD}/edits/{edit_id}/bundles?uploadType=media",
                   data=BUNDLE.read_bytes(), content_type="application/octet-stream")

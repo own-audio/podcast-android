@@ -149,7 +149,8 @@ Rules:
   Google Play services at all; the Google button is not shown). The `foss` build is the one for
   F-Droid and GitHub release APKs. Everything else is identical.
 - App identity in `gradle.properties` (`app.id`, `app.name`, `app.versionName`, `app.versionCode`), read
-  by the convention plugin. `versionCode` = commit count at release time, as the iOS build numbers are.
+  by the convention plugin. Both are raised by hand in the release commit; `versionCode` =
+  major × 10000 + minor × 100 + patch, so F-Droid can read it from the tag (docs/release.md).
 
 ### 2.6 Convention plugins, lint, CI, size budget
 

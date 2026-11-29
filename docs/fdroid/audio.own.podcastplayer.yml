@@ -1,5 +1,6 @@
 Categories:
   - Multimedia
+  - Podcast
 License: MPL-2.0
 AuthorName: own.audio
 AuthorEmail: hello@own.audio
@@ -12,18 +13,20 @@ AutoName: own.audio Podcasts
 
 RepoType: git
 Repo: https://github.com/own-audio/podcast-android.git
+Binaries: https://github.com/own-audio/podcast-android/releases/download/v%v/audio.own.podcastplayer-v%v-foss.apk
 
 Builds:
-  - versionName: 1.0.1
-    versionCode: 47
-    commit: v1.0.1
+  - versionName: 1.0.2
+    versionCode: 10002
+    commit: TO_FILL_AFTER_TAG
     subdir: app
     gradle:
       - foss
-    gradleprops:
-      - app.versionCode=47
 
-AutoUpdateMode: None
-UpdateCheckMode: Tags
-CurrentVersion: 1.0.1
-CurrentVersionCode: 47
+AllowedAPKSigningKeys: 3daab21cfdd4f4b946da63fe259e20f1a2be2671ffe055e62c49268d4c316f57
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+UpdateCheckData: gradle.properties|app\.versionCode=(\d+)|.|app\.versionName=([\d.]+)
+CurrentVersion: 1.0.2
+CurrentVersionCode: 10002

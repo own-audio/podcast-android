@@ -1,0 +1,1 @@
+Maintenance release: the version number now lives in the source code, so F-Droid can build the app from source and check it against the APK on GitHub. Feedback: hello@own.audio

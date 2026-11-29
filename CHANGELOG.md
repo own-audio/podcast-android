@@ -5,6 +5,9 @@ All notable changes to own.audio Podcasts for Android. The format follows
 
 ## [Unreleased]
 
+- Version 1.0.2, versionCode 10002. The versionCode is in `gradle.properties` now, raised by hand with `app.versionName` (major × 10000 + minor × 100 + patch), instead of the commit count passed at build time, so F-Droid's update check can read it from a tag. `release.yml` refuses a tag that doesn't match `app.versionName` or a versionCode that doesn't follow the rule. The F-Droid metadata (`docs/fdroid/`) reads both from `gradle.properties`, updates itself from new tags and, since the foss APK builds byte for byte the same in F-Droid's build server image as on GitHub, ships the GitHub APK with our signature (`Binaries`, `AllowedAPKSigningKeys`). Release notes for 10002 in `fastlane/metadata/android/*/changelogs/`; docs/release.md says how reproducibility was checked and what keeps it.
+- The unused Foojay toolchain resolver plugin is gone from `settings.gradle.kts`: no module asks for a toolchain, and F-Droid's scanner refuses the plugin.
+
 ## [1.0.1] - 2026-11-28
 
 - On a tablet held sideways (840 dp and wider than tall) the player has two panes: the picture, title and chapter on one side, the position bar, buttons and tools on the other, so Speed, Sleep, Up Next and Output no longer sit below the screen. Phones and upright tablets keep the one column.

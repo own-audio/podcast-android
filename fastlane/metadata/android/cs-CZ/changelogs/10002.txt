@@ -1,0 +1,1 @@
+Údržbová verze: číslo verze je teď přímo ve zdrojovém kódu, takže F-Droid může aplikaci sestavit ze zdrojů a ověřit ji proti APK na GitHubu. Připomínky: hello@own.audio
