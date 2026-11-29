@@ -18,7 +18,7 @@ Binaries: https://github.com/own-audio/podcast-android/releases/download/v%v/aud
 Builds:
   - versionName: 1.0.2
     versionCode: 10002
-    commit: TO_FILL_AFTER_TAG
+    commit: 9ddc8159640561bfea4e643518720f150c9e662e
     subdir: app
     gradle:
       - foss
