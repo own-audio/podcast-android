@@ -117,6 +117,45 @@ class PlaybackDataSourceTest {
     }
 
     @Test
+    fun `a whole file is asked for as a range, so its size is known behind Cloudflare`() {
+        // Cloudflare passes a plain 200 on in chunks without its length; a 206 keeps it.
+        answer = { request ->
+            if (request.headers["Range"] == "bytes=0-") {
+                MockResponse.Builder().code(206)
+                    .setHeader("Content-Type", "audio/mpeg")
+                    .setHeader("Content-Range", "bytes 0-${audio.size - 1}/${audio.size}")
+                    .body(Buffer().write(audio)).build()
+            } else {
+                MockResponse.Builder().code(200).setHeader("Content-Type", "audio/mpeg").chunkedBody(Buffer().write(audio), 1024).build()
+            }
+        }
+        val link = sources().linkDataSourceFactory
+        for (uri in listOf(PlaybackUris.forRequest(PlaybackLinkRequest("song:1")), android.net.Uri.parse(server.url("/episode.mp3").toString()))) {
+            val source = link.createDataSource()
+            assertEquals(audio.size.toLong(), source.open(DataSpec(uri)))
+            source.close()
+        }
+        assertArrayEquals(audio, readAll(link))
+    }
+
+    @Test
+    fun `a stream that ignores the range still plays, its length unknown`() {
+        answer = { MockResponse.Builder().code(200).setHeader("Content-Type", "audio/mpeg").chunkedBody(Buffer().write(audio), 1024).build() }
+        assertArrayEquals(audio, readAll(sources().linkDataSourceFactory))
+    }
+
+    @Test
+    fun `a range the player asks for itself is sent as it is`() {
+        val source = sources().linkDataSourceFactory.createDataSource()
+        val uri = PlaybackUris.forRequest(PlaybackLinkRequest("song:1"))
+        source.open(DataSpec.Builder().setUri(uri).setPosition(100).build())
+        source.close()
+        source.open(DataSpec.Builder().setUri(uri).setLength(50).build())
+        source.close()
+        assertEquals(listOf(listOf("bytes=100-"), listOf("bytes=0-49")), synchronized(requests) { requests.map { it.headers.values("Range") } })
+    }
+
+    @Test
     fun `a 403 from the stream renews the link once`() {
         answer = { if (it.url.queryParameter("s") == "sig1") MockResponse.Builder().code(403).build() else audioResponse() }
         assertArrayEquals(audio, readAll(sources().linkDataSourceFactory))

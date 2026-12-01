@@ -1,6 +1,7 @@
 package audio.own.player.core
 
 import android.net.Uri
+import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
@@ -35,7 +36,22 @@ class PlaybackDataSource(
 
     override fun addTransferListener(transferListener: TransferListener) = upstream.addTransferListener(transferListener)
 
-    override fun open(dataSpec: DataSpec): Long {
+    override fun open(dataSpec: DataSpec): Long = openSized(sized(dataSpec))
+
+    /**
+     * Cloudflare sends a whole file on in chunks, without its length, but keeps the length of a
+     * range. An MP3 without a seek table can't be seeked unless its length is known, so the whole
+     * file is asked for as a range too. A server that ignores the range (a transcode) sends what
+     * it would have sent.
+     */
+    private fun sized(dataSpec: DataSpec): DataSpec =
+        if (dataSpec.position == 0L && dataSpec.length == C.LENGTH_UNSET.toLong()) {
+            dataSpec.withAdditionalHeaders(mapOf("Range" to "bytes=0-"))
+        } else {
+            dataSpec
+        }
+
+    private fun openSized(dataSpec: DataSpec): Long {
         val request = PlaybackUris.parse(dataSpec.uri)
             ?: return upstream.open(dataSpec).also { opened = true }
         var renew = false
