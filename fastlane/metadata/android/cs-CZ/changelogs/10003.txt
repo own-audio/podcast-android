@@ -1,0 +1,1 @@
+Opraveno: u některých epizod v MP3 přehrávaných přes Cloudflare nemuselo jít posunout pozici. Připomínky: hello@own.audio
