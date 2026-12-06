@@ -520,6 +520,8 @@ class OwnAudioPodcastSource(
 
     /** The newest of the device's, the catalogue's and (when reachable) the server's own. */
     override suspend fun progress(key: EpisodeKey): ListeningProgress? {
+        // A translation's place comes with its list (`progress_secs`); the app starts from that.
+        if (TranslationItems.translationId(key.episodeId) != null) return store.progress(key)
         val candidates = mutableListOf<ListeningProgress>()
         store.progress(key)?.let { candidates += it }
         catalogue().progress[key.episodeId]?.let { candidates += it.listening() }
@@ -556,6 +558,11 @@ class OwnAudioPodcastSource(
     override suspend fun saveProgress(progress: ListeningProgress, key: EpisodeKey): ListeningProgress {
         val kept = store.save(progress, key)
         if (kept != progress) return kept
+        TranslationItems.translationId(key.episodeId)?.let { translationId ->
+            // The family's one position in the translation, which has no time to compare by.
+            translating { client.saveTranslationProgress(translationId, progress.positionMs / 1000.0, progress.played) }
+            return kept
+        }
         val answer = translating {
             client.saveProgress(ItemKind.EPISODE, key.episodeId, progress.positionMs, progress.played, progress.updatedAt)
         }
@@ -594,10 +601,18 @@ class OwnAudioPodcastSource(
     /**
      * Where the server says to play from: its own copy behind a signed link, or the publisher's
      * file (`publisher_file`). Neither needs the account's token; the publisher's must never get
-     * it, so the player fetches both with the plain client.
+     * it, so the player fetches both with the plain client. A translation ([TranslationItems])
+     * is asked for by its own id.
      */
     override suspend fun playback(key: EpisodeKey): Playback {
-        val info = translating { client.playbackInfo("episode", key.episodeId, PlaybackCapabilities()) }
+        val translationId = TranslationItems.translationId(key.episodeId)
+        val info = translating {
+            if (translationId != null) {
+                client.playbackInfo(KIND_TRANSLATION, translationId, PlaybackCapabilities())
+            } else {
+                client.playbackInfo("episode", key.episodeId, PlaybackCapabilities())
+            }
+        }
         return Playback(
             url = info.url,
             isServerFile = PUBLISHER_FILE !in info.reasons,
@@ -699,6 +714,10 @@ class OwnAudioPodcastSource(
 
     companion object {
         const val MODULE_SEARCH = "podcast_search"
+        const val MODULE_TRANSLATION = "translation"
+
+        /** `playback-info`'s kind for a translated episode, by the translation's id. */
+        const val KIND_TRANSLATION = "translation"
         const val MODULE_DISCOVERY = "podcast_discovery"
 
         /** How long a synced catalogue is taken as it is (foundation §9.1). */

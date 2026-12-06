@@ -30,6 +30,10 @@
     <string name="no_shows">No Shows</string>
     <string name="no_shows_text">Follow a show by searching for it or by its feed address.</string>
     <string name="add_a_show">Add a Show</string>
+    <string name="follow_first_show">Follow Your First Show</string>
+    <string name="follow_first_show_text">New episodes of the shows you follow land here. Find a show by name, or add any podcast by its feed address.</string>
+    <string name="follow_on_web">On %1$s in a browser, Podcasts → Follow does the same; shows followed there appear here.</string>
+    <string name="open_web">Open %1$s</string>
     <string name="sort">Sort</string>
     <string name="sort_title">Title</string>
     <string name="sort_new_episodes">New Episodes First</string>
@@ -248,4 +252,32 @@
     <string name="continue_listening">Continue Listening</string>
     <string name="voice_show_not_found">You don\'t follow that show any more.</string>
     <string name="voice_nothing_to_play">There is nothing to play; follow a show in own.podcast first.</string>
+    <!-- P14: episode translations (hosted own.audio). -->
+    <string name="translations">Translations</string>
+    <string name="translate_episode">Translate Episode</string>
+    <string name="translate_another">Translate to Another Language</string>
+    <string name="translate_explanation">Hear this episode in another language: its transcript is translated by machine and read by an AI voice, paid from your family\'s credit. You see the price before anything is charged.</string>
+    <string name="translation_into">translation into %1$s</string>
+    <string name="translation_translating">Translating…</string>
+    <string name="translation_narrating">Narrating…</string>
+    <string name="translation_assembling">Finishing up…</string>
+    <string name="translation_failed">Failed</string>
+    <string name="machine_translation">Machine translation</string>
+    <string name="translation_charged_partly">You were charged %1$s for the part already made; the rest of the reserved credit was released.</string>
+    <string name="translation_not_charged">You haven\'t been charged.</string>
+    <string name="translation_personal_use">Based on the original work, for personal listening.</string>
+    <string name="translation_personal_use_long">This translation is based on the original work and is meant for personal listening — yours and your family\'s. Whether you may share it further or publish it depends on the rights to the original and the laws where you live.</string>
+    <string name="translate_title">Translate This Episode</string>
+    <string name="translate_description">It\'s translated from the transcript the podcast publishes, then read in the voice you pick.</string>
+    <string name="translate_language">Language</string>
+    <string name="translate_voice">Voice</string>
+    <string name="translate_no_voice">No voice for this language yet.</string>
+    <string name="translate_pricing">Getting the price…</string>
+    <string name="translate_price">Price</string>
+    <string name="translate_charge_line">Paid from your family\'s credit; this is the most it can cost.</string>
+    <string name="translate">Translate</string>
+    <string name="translate_refused">This episode can\'t be translated into that language.</string>
+    <string name="translation_started">Translation started. It appears here when it\'s ready; you can leave this page meanwhile.</string>
+    <string name="translation_already_made">This translation is already made. Nothing new was charged.</string>
+    <string name="translation_episode_title" translatable="false">%1$s (%2$s)</string>
 </resources>

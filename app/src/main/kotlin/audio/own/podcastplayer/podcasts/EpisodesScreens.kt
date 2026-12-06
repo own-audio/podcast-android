@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Dns
@@ -68,7 +71,8 @@ import audio.own.core.strings.R as SR
 
 /**
  * The first tab: unplayed episodes that came out since each show was followed, from every source
- * (or the one on the switch), newest first. Offline Mode and Settings sit in its bar.
+ * (or the one on the switch), newest first. Add a Show, Offline Mode and Settings sit in its bar;
+ * with no shows followed, online, it shows how to follow one.
  */
 @Composable
 fun NewEpisodesContent(
@@ -81,6 +85,8 @@ fun NewEpisodesContent(
     onSettings: () -> Unit,
     onSource: (String?) -> Unit,
     onRefresh: () -> Unit,
+    onFindShow: () -> Unit = {},
+    onAddShow: () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
 ) {
     val palette = LocalPalette.current
@@ -88,6 +94,8 @@ fun NewEpisodesContent(
         title = stringResource(R.string.tab_new_episodes),
         navigationIcon = { if (state.sources.size > 1) SourceMenu(state.sources, state.activeSource, onSource) },
         actions = {
+            // Following a show is always a tap away, not only from the Shows tab.
+            IconButton(onClick = onAddShow) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_a_show)) }
             IconToggleButton(checked = offlineMode, onCheckedChange = onOfflineMode) {
                 Icon(if (offlineMode) Icons.Filled.WifiOff else Icons.Filled.Wifi, contentDescription = stringResource(R.string.offline_mode))
             }
@@ -118,7 +126,14 @@ fun NewEpisodesContent(
                     EpisodeRow(state.rowUi(item, player, canPlay(item)), actions, inInbox = true, modifier = Modifier.animateItem())
                 }
             }
-            if (episodes.isEmpty()) {
+            if (state.loaded && state.visibleShows.isEmpty() && !state.isOffline) {
+                FollowShowsGuide(
+                    web = state.ownAudioWeb,
+                    onFindShow = onFindShow,
+                    onAddFeed = onAddShow,
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Tokens.Spacing.screenEdge),
+                )
+            } else if (episodes.isEmpty()) {
                 EmptyState(
                     icon = Icons.Filled.Inbox,
                     title = stringResource(R.string.no_new_episodes),
@@ -181,6 +196,8 @@ fun EpisodeContent(
     bottomBar: @Composable () -> Unit = {},
     /** Summaries and Ask, for an own.audio episode with a transcript on a server that has them. */
     summary: (@Composable () -> Unit)? = null,
+    /** Translations, for an own.audio episode with a transcript on a server that makes them. */
+    translation: (@Composable () -> Unit)? = null,
 ) {
     val palette = LocalPalette.current
     val res = LocalResources.current
@@ -229,6 +246,7 @@ fun EpisodeContent(
                 }
             }
             summary?.invoke()
+            translation?.invoke()
             val listed = chapters.filter { it.isInTableOfContents }
             if (listed.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs)) {

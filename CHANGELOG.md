@@ -5,6 +5,9 @@ All notable changes to own.audio Podcasts for Android. The format follows
 
 ## [Unreleased]
 
+- Episode translations on own.audio servers that offer them (`modules.translation`), for episodes with a transcript: the episode page has **Translations** — each translation with its state (Translating…, Narrating…, Finishing up…, Failed, with whether anything was charged), read again every few seconds while one is being made. **Translate Episode** asks for the language and voice and shows the price from a free quote; only **Translate** is paid, once per choice (an `Idempotency-Key`; the same language and voice again is the one already made). A finished translation plays as its own item with its own play button, marked Machine translation with the server's personal-use note; its position goes to the translation (`PUT /translation/episodes/{id}/progress`), shared with the family, never to the original episode. No download or share. English and Czech; guide pages updated.
+- With no shows followed (and online), New Episodes shows **Follow Your First Show**: Find a Show (opens Discover), Add a Feed by Address and, with an own.audio server added, a link to its web app's Podcasts → Follow page (`api.own.audio` → `app.own.audio`, a server someone runs at its own address). A **+** (Add a Show) is in New Episodes' bar. As in podcast-ios 1.0.2.
+
 ## [1.0.3] - 2026-12-01
 
 - Seeking works in MP3s without a seek table streamed from a server behind Cloudflare. Cloudflare leaves the file's length out of a plain answer, and without it the player refused to move the position: the thumb jumped back. Streams now start with a `Range: bytes=0-` request, whose answer has the length. An episode partly in the listening cache from before may need to play on past the cached part once first.

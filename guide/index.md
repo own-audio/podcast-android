@@ -48,7 +48,7 @@ app; the F-Droid one has no Google code, so it has no **Continue with Google**.
 - [Up Next](up-next.md): your queue.
 - [Downloads and Offline Mode](downloads.md): downloads, rules per show, storage, mobile data.
 - [Servers and sync](servers.md): what each kind of server adds, and the server page.
-- [own.audio extras](own-audio.md): the family, devices, listening time, summaries.
+- [own.audio extras](own-audio.md): the family, devices, listening time, summaries, translations.
 - [Settings](settings.md): every setting and its default.
 - [Android Auto, the widgets and the notification](system.md)
 - [Privacy](privacy.md)

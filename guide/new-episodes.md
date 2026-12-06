@@ -30,6 +30,15 @@ itself when it opens, and about every hour in the background (see
 If you don't want a show's new episodes here, turn off **Show in New Episodes** in its
 [Show Settings](shows.md#show-settings).
 
+## Before you follow a show
+
+With no shows followed, New Episodes shows **Follow Your First Show**: **Find a Show** opens
+search, **Add a Feed by Address** follows a show by its feed. With an own.audio server added it
+also links to its web app, where **Podcasts → Follow** does the same; shows followed there appear
+here. Offline, the guide is hidden. The **+** button at the top (**Add a Show**) is always there.
+
+![Follow Your First Show](images/follow_first_show.png){: width="300"}
+
 ## Swipes
 
 - Swipe right: **Played** (or **Unplayed** if it is already played).

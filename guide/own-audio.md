@@ -1,7 +1,7 @@
 ---
 title: own.audio extras
 nav_order: 11
-description: "An own.audio server is a library for a whole family. Its page in Settings has Family, Devices and Listening, and episodes can have summaries."
+description: "An own.audio server is a library for a whole family. Its page in Settings has Family, Devices and Listening, and episodes can have summaries and translations."
 ---
 
 # own.audio extras
@@ -81,6 +81,25 @@ Where it does, the [episode's page](episode.md) has a **Summary** section:
 
 Summaries are written in the app's language. If the family's credit is too low, or the day's
 limit for paid work is reached, the app says so.
+
+## Episode translations
+
+An own.audio server can also translate episodes that have a transcript. Where it doesn't, or
+the episode has no transcript, none of this appears.
+
+Where it does, the [episode's page](episode.md) has a **Translations** section:
+
+- **Translate Episode** opens a dialog: pick the **Language** and the **Voice**, and the price
+  appears. Nothing is charged until you tap **Translate**; the price is paid from the family's
+  credit and is the most it can cost.
+- The translation is listed with what it is doing (**Translating…**, **Narrating…**,
+  **Finishing up…**) and updates by itself. You can leave the page meanwhile.
+- A finished translation has its own play button and plays like an episode of its own, with
+  its own position, shared with the family. It is marked **Machine translation**, with the
+  server's note that it is for personal listening. There is no download or share for it.
+- If one fails, the app says whether anything was charged.
+
+The same language and voice again plays the one already made; it isn't charged twice.
 
 ## Discover from your server
 

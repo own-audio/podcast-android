@@ -31,6 +31,7 @@ import audio.own.podcast.library.CatalogueCategory
 import audio.own.podcast.library.Capability
 import audio.own.podcast.library.ShowSearchResult
 import audio.own.podcast.library.SourcedEpisode
+import audio.own.podcast.library.TranslationItems
 import audio.own.podcast.library.SourcedShow
 import audio.own.podcast.library.UpNext
 import audio.own.podcastplayer.AppContainer
@@ -49,6 +50,9 @@ import audio.own.podcastplayer.podcasts.EpisodeActions
 import audio.own.podcastplayer.podcasts.EpisodeContent
 import audio.own.podcastplayer.podcasts.EpisodeSummarySection
 import audio.own.podcastplayer.podcasts.EpisodeSummaryViewModel
+import audio.own.podcastplayer.podcasts.EpisodeTranslationSection
+import audio.own.podcastplayer.podcasts.EpisodeTranslationViewModel
+import audio.own.podcastplayer.podcasts.TranslationText
 import audio.own.podcastplayer.podcasts.FamilySharing
 import audio.own.podcastplayer.podcasts.MiniPlayer
 import audio.own.podcastplayer.podcasts.NewEpisodesContent
@@ -232,6 +236,8 @@ fun PodcastTabs(container: AppContainer, nav: NavHostController, onSettings: () 
                 onSettings = onSettings,
                 onSource = model::setActiveSource,
                 onRefresh = { scope.launch { model.refresh(asked = true) } },
+                onFindShow = { nav.navigate(PodcastRoutes.DISCOVER) },
+                onAddShow = { nav.navigate(PodcastRoutes.ADD_SHOW) },
                 bottomBar = mini,
             )
             Tab.SHOWS -> ShowsContent(
@@ -364,6 +370,34 @@ fun NavGraphBuilder.podcastPages(container: AppContainer, nav: NavHostController
                 EpisodeSummarySection(summaryState, vm::setLength, vm::summarize, vm::setQuestion, vm::ask, vm::clearQuestions)
             }
         }
+        val translator = remember(item.id, state.sources) { model.episodeTranslator(item) }
+        val translation: (@Composable () -> Unit)? = translator?.let {
+            {
+                val source = item.episode.transcripts.firstNotNullOfOrNull { t -> t.language }
+                val vm = viewModel(key = "translation-${item.id}") { EpisodeTranslationViewModel(it, source, model.appLanguage()) }
+                val translations by vm.state.collectAsStateWithLifecycle()
+                val titleFormat = stringResource(R.string.translation_episode_title)
+                val current = player.item?.episode?.id?.let(TranslationItems::translationId)?.takeIf { player.item?.source == item.source }
+                EpisodeTranslationSection(
+                    state = translations,
+                    currentId = current,
+                    isPlaying = player.isPlaying,
+                    onPlay = { chosen ->
+                        if (chosen.id == current) {
+                            container.player.toggle()
+                        } else {
+                            val title = String.format(titleFormat, item.episode.title, TranslationText.language(chosen.targetLanguage))
+                            scope.launch { model.playTranslation(item, chosen, title) }
+                        }
+                    },
+                    onTranslate = vm::openTranslate,
+                    onLanguage = vm::setLanguage,
+                    onVoice = vm::setVoice,
+                    onConfirm = vm::translate,
+                    onDismiss = vm::dismissTranslate,
+                )
+            }
+        }
         EpisodeContent(
             ui = ui,
             sourceName = state.sourceName(item.source),
@@ -380,6 +414,7 @@ fun NavGraphBuilder.podcastPages(container: AppContainer, nav: NavHostController
             onBack = back,
             bottomBar = rememberMiniPlayer(container, nav),
             summary = summary,
+            translation = translation,
         )
     }
     composable(PodcastRoutes.DOWNLOADS) {

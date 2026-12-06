@@ -32,9 +32,9 @@ both (P0).
 | P11 | Android Auto, widget, deep links, voice, background refresh | ◐ built 2026-11-22; browse tree, search and voice checked through the real media service; still to see: the widget on a home screen, Auto on a head unit |
 | P12 | Localization, accessibility, tablets, misuse tests | ◐ built 2026-11-22 (headings, labels, 200 % layouts, tablet rail and landscape, keyboard, the fixture feed server, misuse tests); no list-detail layout on tablets; a TalkBack walk on a device still to do |
 | P13 | Release | ◐ prepared 2026-11-22: release builds (8.8 MB), release workflow, store texts en/cs, guide, docs/release.md with the maintainer's steps |
-| P14 | After 1.0: OPML, transcripts, translation | ☐ |
+| P14 | After 1.0: OPML, transcripts, translation | ◐ translation built 2026-12-06, tested against fakes only (no paid work on real servers); OPML and the transcript viewer not started |
 
-**Where we stopped:** P12 built 2026-11-22; the player uses `:player:spoken`'s real lengths, late chapters and local copies ("N min saved" is back). Next: the guide pages, P13 release.
+**Where we stopped:** P12 built 2026-11-22; the player uses `:player:spoken`'s real lengths, late chapters and local copies ("N min saved" is back). Next: the guide pages, P13 release. P14's episode translation built 2026-12-06 (fakes only; a first real translation on a hosted server is still to be tried by hand).
 
 ## Rules for whoever executes this plan
 
@@ -482,9 +482,21 @@ Apple's podcast directory (charts, search words, lookup ids) and the servers the
   /podcasts`).
 - **Transcript viewer**: `GET /episodes/{id}/transcript` (own.audio) or the feed's transcript file (VTT,
   SRT, JSON, HTML), timed lines highlighted while playing, tap to seek.
-- **Episode translation** (hosted, `modules.translation`): `POST /translation/episodes/{id}/quote`, `POST
-  /translation/episodes/{id}`, `GET /translation/episodes/{id}`, `translation` events, the translated
-  episode as its own item (`playback-info` kind `translation`, progress kind `translation`).
+- **Episode translation** (hosted, `modules.translation`) — built 2026-12-06. On an own.audio episode
+  with a transcript, the episode page's **Translations** lists `GET /translation/episodes/{id}` (read
+  again every 5 s while one is under way) and **Translate Episode** opens a dialog: languages and voices
+  from `GET /narration/languages` and `/narration/voices` (the app's language first, never the
+  transcript's; the language's first voice), a free `POST /translation/episodes/{id}/quote` for each
+  choice, and `POST /translation/episodes/{id}` only on **Translate**, with an `Idempotency-Key` per
+  choice (one already in the list comes back for the same language and voice: "already made"). The server's `notice` /
+  `personal_use_notice` is shown verbatim; no download or share. A finished one plays as its own item:
+  episode id `translation:<id>` in the same show (`TranslationItems`), `playback-info` kind `translation`
+  by the translation's id, its position in `PUT /translation/episodes/{translationId}/progress` (seconds;
+  never the episode's own progress). It starts at the family's `progress_secs`. Client calls live in
+  `library/…/EpisodeTranslations.kt`, not `:kit:ownaudio`, to keep the shared kit identical across the
+  three apps. Not done: the voice tier picker (`/narration/voice-tiers`; the default tier is used),
+  `/translation/feeds/{id}` chips on a show's rows, `/recent`, the unfollow warning from
+  `/feeds/{id}/count`, `translation` events (polling instead).
 
 ---
 

@@ -30,6 +30,10 @@
     <string name="no_shows">Žádné pořady</string>
     <string name="no_shows_text">Začněte odebírat pořad vyhledáním nebo podle adresy jeho kanálu.</string>
     <string name="add_a_show">Přidat pořad</string>
+    <string name="follow_first_show">Začněte odebírat první pořad</string>
+    <string name="follow_first_show_text">Sem přicházejí nové epizody pořadů, které odebíráte. Najděte pořad podle názvu, nebo přidejte jakýkoli podcast podle adresy jeho kanálu.</string>
+    <string name="follow_on_web">Na %1$s v prohlížeči udělá totéž Podcasty → Odebírat; pořady odebírané tam se objeví i tady.</string>
+    <string name="open_web">Otevřít %1$s</string>
     <string name="sort">Řadit</string>
     <string name="sort_title">Název</string>
     <string name="sort_new_episodes">Nejdřív s novými epizodami</string>
@@ -243,4 +247,31 @@
     <string name="continue_listening">Pokračovat v poslechu</string>
     <string name="voice_show_not_found">Tento pořad už neodebíráte.</string>
     <string name="voice_nothing_to_play">Není co přehrát; nejdřív v own.podcast začněte odebírat pořad.</string>
+    <!-- P14: překlady epizod (hostované own.audio). -->
+    <string name="translations">Překlady</string>
+    <string name="translate_episode">Přeložit epizodu</string>
+    <string name="translate_another">Přeložit do jiného jazyka</string>
+    <string name="translate_explanation">Poslechněte si epizodu v jiném jazyce: její přepis se strojově přeloží a namluví hlasem AI a zaplatí se z kreditu vaší rodiny. Cenu uvidíte dřív, než se cokoli zaúčtuje.</string>
+    <string name="translation_into">překlad: %1$s</string>
+    <string name="translation_translating">Překládání…</string>
+    <string name="translation_narrating">Namlouvání…</string>
+    <string name="translation_assembling">Dokončování…</string>
+    <string name="translation_failed">Selhalo</string>
+    <string name="machine_translation">Strojový překlad</string>
+    <string name="translation_charged_partly">Za již hotovou část vám bylo účtováno %1$s, zbytek rezervovaného kreditu byl uvolněn.</string>
+    <string name="translation_not_charged">Nic vám nebylo účtováno.</string>
+    <string name="translation_personal_use">Vychází z původního díla, k osobnímu poslechu.</string>
+    <string name="translation_personal_use_long">Tento překlad vychází z původního díla a je určený k osobnímu poslechu — vašemu a vaší rodiny. Zda ho smíte dál šířit nebo zveřejnit, záleží na právech k původnímu dílu a na zákonech ve vaší zemi.</string>
+    <string name="translate_title">Přeložit tuto epizodu</string>
+    <string name="translate_description">Přeloží se z přepisu, který podcast zveřejňuje, a namluví hlasem, který si vyberete.</string>
+    <string name="translate_language">Jazyk</string>
+    <string name="translate_voice">Hlas</string>
+    <string name="translate_no_voice">Pro tento jazyk zatím není k dispozici hlas.</string>
+    <string name="translate_pricing">Zjišťuji cenu…</string>
+    <string name="translate_price">Cena</string>
+    <string name="translate_charge_line">Hradí se z kreditu vaší rodiny; víc to stát nebude.</string>
+    <string name="translate">Přeložit</string>
+    <string name="translate_refused">Tuto epizodu do tohoto jazyka přeložit nelze.</string>
+    <string name="translation_started">Překlad byl spuštěn. Až bude hotový, objeví se tady; stránku mezitím můžete zavřít.</string>
+    <string name="translation_already_made">Tento překlad už existuje. Nic dalšího se neúčtovalo.</string>
 </resources>

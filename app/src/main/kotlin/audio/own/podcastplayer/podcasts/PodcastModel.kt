@@ -18,6 +18,8 @@ import audio.own.player.core.SkipIntervals
 import audio.own.player.spoken.SmartRewind
 import audio.own.podcast.library.AudiobookshelfPodcastSource
 import audio.own.podcast.library.EpisodeKey
+import audio.own.podcast.library.EpisodeTranslation
+import audio.own.podcast.library.TranslationItems
 import audio.own.podcast.library.FeedLoader
 import audio.own.podcast.library.GPodderSync
 import audio.own.podcast.library.GPodderSyncState
@@ -157,6 +159,8 @@ data class PodcastState(
     val refreshing: Boolean = false,
     /** The own.audio server whose directory Discover browses, by name; null: Apple's. */
     val catalogueServer: String? = null,
+    /** The web app of the first own.audio server, where shows can be followed too; null without one. */
+    val ownAudioWeb: String? = null,
     val suggestions: List<Suggestion>? = null,
     val pendingResume: PendingResume? = null,
     val error: UiText? = null,
@@ -433,7 +437,8 @@ class PodcastModel(
         ownAudio.value = nextOwnAudio
         shelves = nextShelves
         syncs = nextSyncs
-        _state.update { it.copy(sources = switchable(state), followTargets = followTargets(state), catalogueServer = catalogueServer(state)) }
+        val web = ordered(state.servers).firstOrNull { it.kind == ServerKinds.OWN_AUDIO }?.host?.let(OwnAudioWeb::address)
+        _state.update { it.copy(sources = switchable(state), followTargets = followTargets(state), catalogueServer = catalogueServer(state), ownAudioWeb = web) }
         // A library turned off, or a server gone, that the switch was on: everything again.
         val active = _state.value.activeSource
         if (_state.value.loaded && active != null && _state.value.sources.none { it.ref.id == active }) {
@@ -1372,6 +1377,34 @@ class PodcastModel(
         return OwnAudioEpisodeAI(source.client, item.episode.id, language().take(2).ifEmpty { "en" })
     }
 
+    /**
+     * Translations of [item]: an episode with a transcript on an own.audio server that has
+     * `modules.translation`. Null everywhere else, and for a translation itself.
+     */
+    fun episodeTranslator(item: SourcedEpisode): EpisodeTranslator? {
+        if (item.episode.transcripts.isEmpty() || TranslationItems.isTranslation(item.episode)) return null
+        val source = ownAudioSource(item.source) ?: return null
+        if (MODULE_TRANSLATION !in source.modules) return null
+        return OwnAudioEpisodeTranslator(source.client, item.episode.id)
+    }
+
+    /** The app's language, two letters: what a translation is offered in first. */
+    fun appLanguage(): String = language().take(2).ifEmpty { "en" }
+
+    /**
+     * Plays a finished [translation] of [item] as an episode of its own ([TranslationItems]),
+     * named [title]. It starts where the family is in it (the server's position), else where this
+     * device last was, else at the start.
+     */
+    suspend fun playTranslation(item: SourcedEpisode, translation: EpisodeTranslation, title: String) {
+        if (!translation.isComplete) return
+        val played = SourcedEpisode(item.source, TranslationItems.episode(item.episode, translation, title))
+        val heldHere = player.state.value.takeIf { it.item?.id == played.id }?.positionMs
+        val local = _state.value.progress[played.id]?.takeIf { !it.played }?.positionMs
+        val family = (translation.progressSecs * 1000).toLong().takeIf { !translation.completed && it > 0 }
+        play(played, startAt = heldHere ?: family ?: local ?: 0L)
+    }
+
     // endregion
 
     // region Foreground, links, errors
@@ -1522,6 +1555,7 @@ class PodcastModel(
     companion object {
         const val DEFAULT_RATE = 1.0f
         const val MODULE_SUMMARIES = "summaries"
+        const val MODULE_TRANSLATION = OwnAudioPodcastSource.MODULE_TRANSLATION
         const val RESUME_QUESTION_MS = 30_000L
         const val REMOTE_POSITION_TIMEOUT_MS = 4_000L
         const val MAX_SUGGESTIONS = 20

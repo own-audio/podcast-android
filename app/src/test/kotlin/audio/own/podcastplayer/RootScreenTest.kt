@@ -39,7 +39,13 @@ class RootScreenTest {
     private fun server(name: String) = SourceInfo(SourceRef.Server(UUID.nameUUIDFromBytes(name.toByteArray())), "Server $name", "own_audio")
 
     @Composable
-    private fun Tabs(state: PodcastState = PodcastState(sources = listOf(phone)), offlineMode: Boolean = false, onOfflineMode: (Boolean) -> Unit = {}) {
+    private fun Tabs(
+        state: PodcastState = PodcastState(sources = listOf(phone)),
+        offlineMode: Boolean = false,
+        onOfflineMode: (Boolean) -> Unit = {},
+        onFindShow: () -> Unit = {},
+        onAddShow: () -> Unit = {},
+    ) {
         TabsScreen { tab ->
             if (tab == Tab.NEW_EPISODES) {
                 NewEpisodesContent(
@@ -52,6 +58,8 @@ class RootScreenTest {
                     onSettings = {},
                     onSource = {},
                     onRefresh = {},
+                    onFindShow = onFindShow,
+                    onAddShow = onAddShow,
                 )
             } else {
                 Text(tab.name)
@@ -106,5 +114,30 @@ class RootScreenTest {
         compose.onAllNodesWithText("Offline Mode is on").assertCountEquals(1)
         offline = OfflineReason.NO_NETWORK
         compose.onAllNodesWithText("No network").assertCountEquals(1)
+    }
+
+    @Test
+    fun withNoShowsFollowedItShowsHowToFollowOne() {
+        var found = 0
+        var added = 0
+        var offline by mutableStateOf<OfflineReason?>(null)
+        var web by mutableStateOf<String?>(null)
+        compose.setContent {
+            Tabs(PodcastState(loaded = true, sources = listOf(phone), offline = offline, ownAudioWeb = web), onFindShow = { found++ }, onAddShow = { added++ })
+        }
+        compose.onAllNodesWithText("No New Episodes").assertCountEquals(0)
+        compose.onNodeWithText("Follow Your First Show").assertExists()
+        compose.onNodeWithText("Find a Show").performClick()
+        compose.onNodeWithText("Add a Feed by Address").performClick()
+        compose.onNodeWithContentDescription("Add a Show").performClick()
+        assertEquals(1, found)
+        assertEquals(2, added)
+        compose.onAllNodesWithText("Open app.own.audio").assertCountEquals(0)
+        web = "https://app.own.audio"
+        compose.onNodeWithText("Open app.own.audio").assertExists()
+        // Offline, nothing can be found or added: the plain empty state.
+        offline = OfflineReason.NO_NETWORK
+        compose.onAllNodesWithText("Follow Your First Show").assertCountEquals(0)
+        compose.onAllNodesWithText("No New Episodes").assertCountEquals(1)
     }
 }

@@ -41,6 +41,12 @@ On an own.audio server that offers it, and only for an episode that has a transc
 has a **Summary** section. Anywhere else it isn't there. See
 [own.audio extras](own-audio.md#episode-summaries-and-questions).
 
+## Translations (own.audio)
+
+On an own.audio server that offers it, and only for an episode that has a transcript, the page
+has a **Translations** section: the episode in another language, read by an AI voice. See
+[own.audio extras](own-audio.md#episode-translations).
+
 ## Another device was further along
 
 When you play an episode from a server and another device got to a different place in it (more

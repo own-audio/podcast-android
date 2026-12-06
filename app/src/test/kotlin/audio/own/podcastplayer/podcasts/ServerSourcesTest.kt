@@ -51,6 +51,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import audio.own.podcast.library.EpisodeTranslation
 import audio.own.podcast.library.SourcedEpisode
 import audio.own.podcastplayer.playback.PodcastPlayer
 import kotlinx.coroutines.runBlocking
@@ -66,6 +67,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -123,6 +125,8 @@ private fun ownAudio(visibility: String = "private", elsewhere: String? = null) 
         )
         "GET" to "/api/v2/sync/changes" -> json("""{"changes":[],"cursor":"c0","has_more":false,"reset":false}""")
         "POST" to "/api/v2/playback-info" -> json("""{"decision":"direct","url":"https://storage.example/e1.mp3?sig=1","expires_at":"2026-11-21T11:00:00Z","reasons":[]}""")
+        "PUT" to "/api/v2/translation/episodes/t1/progress" ->
+            json("""{"id":"t1","episode_id":"e1","target_language":"cs","status":"complete","progress_secs":120,"completed":false,"notice":"For personal listening."}""")
         "PUT" to "/api/v2/podcasts/p1/visibility" -> json(request.body?.utf8() ?: "{}")
         "PATCH" to "/api/v2/me/settings" -> json("""{"playback":{"speed":1.5}}""")
         "GET" to "/api/v2/me/podcasts/unplayed" -> json("""{"items":[]}""")
@@ -583,6 +587,42 @@ class ServerSourcesTest {
         state.update { it.copy(modules = mapOf(oaId to setOf("podcast_discovery"))) }
         runBlocking { eventually { model.episodeAI(SourcedEpisode(ref, episode.copy(transcripts = transcript))) == null } }
         assertTrue("reading whether it is offered asks the server nothing", server.requests.none { it.url.encodedPath.startsWith("/api/v2/summaries") })
+    }
+
+    @Test
+    fun `a finished translation plays as its own item - its link and position go to the translation, never to the episode`() {
+        val server = ownAudio().kept()
+        val engine = FakeEngine()
+        val state = MutableStateFlow(ServersState(loaded = true, servers = listOf(ownAudioRecord(server.url)), modules = mapOf(oaId to setOf("translation"))))
+        val model = model(state, engine)
+        onMain { model.load() }
+        runBlocking { eventually { model.state.value.shows.any { it.show.title == "Server Show" } } }
+        val ref = SourceRef.Server(UUID.fromString(oaId))
+        val transcript = listOf(audio.own.podcast.library.Transcript("https://pub.example/e1.vtt", "text/vtt"))
+        val item = SourcedEpisode(ref, audio.own.podcast.library.Episode(id = "e1", showId = "p1", title = "One", transcripts = transcript))
+        assertNotNull(model.episodeTranslator(item))
+        assertNull("no transcript, nothing to translate", model.episodeTranslator(SourcedEpisode(ref, item.episode.copy(transcripts = emptyList()))))
+        assertNull("the device's feeds have no translations", model.episodeTranslator(SourcedEpisode(SourceRef.Phone, item.episode)))
+
+        val translation = EpisodeTranslation(id = "t1", episodeId = "e1", targetLanguage = "cs", status = "complete", durationSecs = 1_200, progressSecs = 90.0, notice = "For personal listening.")
+        onMain { model.playTranslation(item, translation, "One (Czech)") }
+        val id = "$oaId/p1|translation:t1"
+        assertEquals(id, engine.loads.last().id)
+        assertEquals("starts where the family is in it", 90_000L, engine.loads.last().startMs)
+        val playing = engine.state.value.item!!
+        assertEquals("One (Czech)", playing.episode.title)
+        assertEquals(1_200_000L, playing.episode.durationMs)
+        assertNull("a translation offers no translations of its own", model.episodeTranslator(playing))
+
+        onMain { model.linkResolver.resolve(PlaybackLinkRequest(id)) }
+        val asked = server.requests.last { it.url.encodedPath == "/api/v2/playback-info" }.body!!.utf8()
+        assertTrue(asked, asked.contains("\"kind\":\"translation\"") && asked.contains("\"id\":\"t1\""))
+
+        engine.report(PodcastPlayer.Reason.PAUSE, 120_000, time)
+        runBlocking { eventually { server.count("PUT", "/api/v2/translation/episodes/t1/progress") == 1 } }
+        val put = server.requests.last { it.url.encodedPath == "/api/v2/translation/episodes/t1/progress" }.body!!.utf8()
+        assertTrue(put, put.contains("\"position_secs\":120.0") && put.contains("\"completed\":false"))
+        assertTrue("the original episode's position is left alone", server.requests.none { it.url.encodedPath.startsWith("/api/v2/me/progress/") })
     }
 
     @Test

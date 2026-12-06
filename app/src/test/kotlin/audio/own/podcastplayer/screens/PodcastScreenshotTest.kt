@@ -28,6 +28,9 @@ import audio.own.podcastplayer.podcasts.DiscoverViewModel
 import audio.own.podcastplayer.podcasts.EpisodeActions
 import audio.own.podcastplayer.podcasts.EpisodeContent
 import audio.own.podcastplayer.podcasts.EpisodeSummarySection
+import audio.own.podcastplayer.podcasts.EpisodeTranslationSection
+import audio.own.podcastplayer.podcasts.TranslationUi
+import audio.own.podcast.library.EpisodeTranslation
 import audio.own.podcastplayer.podcasts.SummaryUi
 import audio.own.kit.ownaudio.EpisodeAnswer
 import audio.own.kit.ownaudio.EpisodeSummary
@@ -155,6 +158,14 @@ class PodcastScreenshotTest {
         bottomBar = { MiniPlayer(player, {}, {}, {}) },
     )
 
+    /** No show followed yet, with an own.audio server whose web app follows shows too. */
+    @Composable
+    private fun FollowFirstShow() = NewEpisodesContent(
+        state = PodcastState(loaded = true, sources = sources, followTargets = sources.reversed(), ownAudioWeb = "https://app.own.audio"),
+        player = PodcastPlayer.State(), actions = EpisodeActions.None, canPlay = { true }, offlineMode = false,
+        onOfflineMode = {}, onSettings = {}, onSource = {}, onRefresh = {},
+    )
+
     /** One downloaded on this device, one on its way from the server, one the server only streams. */
     private val withDownloads = state.copy(
         downloads = DownloadsState(
@@ -251,6 +262,11 @@ class PodcastScreenshotTest {
     @Test @Config(qualifiers = "+cs") fun newEpisodesCzech() = shoot("new_episodes_cs", false) { NewEpisodes() }
     @Test @Config(fontScale = 2f) fun newEpisodesLargestText() = shoot("new_episodes_font200", false) { NewEpisodes() }
 
+    @Test fun followFirstShowLight() = shoot("new_episodes_follow_light", false) { FollowFirstShow() }
+    @Test fun followFirstShowDark() = shoot("new_episodes_follow_dark", true) { FollowFirstShow() }
+    @Test @Config(qualifiers = "+cs") fun followFirstShowCzech() = shoot("new_episodes_follow_cs", false) { FollowFirstShow() }
+    @Test @Config(fontScale = 2f) fun followFirstShowLargestText() = shoot("new_episodes_follow_font200", false) { FollowFirstShow() }
+
     @Test fun showsLight() = shoot("shows_light", false) { Shows() }
     @Test fun showsDark() = shoot("shows_dark", true) { Shows() }
     @Test @Config(qualifiers = "+cs") fun showsCzech() = shoot("shows_cs", false) { Shows() }
@@ -282,6 +298,29 @@ class PodcastScreenshotTest {
             onLength = {}, onSummarize = {}, onQuestion = {}, onAsk = {}, onClearQuestions = {},
         )
     }
+
+    /** P14: a translation playing, one being made, one that failed, and Translate to Another Language. */
+    @Composable
+    private fun Translations() = androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(16.dp)) {
+        EpisodeTranslationSection(
+            state = TranslationUi(
+                translations = listOf(
+                    EpisodeTranslation(id = "t1", episodeId = "e1", targetLanguage = "cs", status = "complete", durationSecs = 1_260, notice = "This translation is based on the original work and is meant for personal listening."),
+                    EpisodeTranslation(id = "t2", episodeId = "e1", targetLanguage = "de", status = "narrating"),
+                    EpisodeTranslation(id = "t3", episodeId = "e1", targetLanguage = "fr", status = "failed", error = "The transcript could not be read", chargedPriceMicro = null),
+                ),
+                loaded = true,
+            ),
+            currentId = "t1",
+            isPlaying = true,
+            onPlay = {}, onTranslate = {}, onLanguage = {}, onVoice = {}, onConfirm = {}, onDismiss = {},
+        )
+    }
+
+    @Test fun translationsLight() = shoot("episode_translations_light", false) { Translations() }
+    @Test fun translationsDark() = shoot("episode_translations_dark", true) { Translations() }
+    @Test @Config(qualifiers = "+cs") fun translationsCzech() = shoot("episode_translations_cs", false) { Translations() }
+    @Test @Config(fontScale = 2f) fun translationsLargestText() = shoot("episode_translations_font200", false) { Translations() }
 
     @Test fun summaryLight() = shoot("episode_summary_light", false) { Summary() }
     @Test fun summaryDark() = shoot("episode_summary_dark", true) { Summary() }
@@ -335,6 +374,7 @@ class PodcastScreenshotTest {
 
     // A tablet in landscape: the tabs as a rail, lists a readable width, the player in two panes.
     @Test @Config(qualifiers = "w1280dp-h800dp-land-mdpi") fun tabletNewEpisodes() = shoot("tablet_new_episodes", false) { TabsScreen { NewEpisodes() } }
+    @Test @Config(qualifiers = "w1280dp-h800dp-land-mdpi") fun tabletFollowFirstShow() = shoot("tablet_new_episodes_follow", false) { TabsScreen { FollowFirstShow() } }
     @Test @Config(qualifiers = "w1280dp-h800dp-land-mdpi") fun tabletShows() = shoot("tablet_shows", true) { TabsScreen { Shows() } }
     @Test @Config(qualifiers = "w1280dp-h800dp-land-mdpi") fun tabletPlayer() = shoot("tablet_player", false) { Player() }
     @Test @Config(qualifiers = "w1280dp-h800dp-land-mdpi") fun tabletPlayerDark() = shoot("tablet_player_dark", true) { Player() }
