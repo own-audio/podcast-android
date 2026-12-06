@@ -1,0 +1,1 @@
+New: translate an episode on an own.audio server into another language, with the price shown before you pay. A translation plays as its own item, with its own place, shared with your family. With no shows yet, New Episodes helps you follow your first one. Feedback: hello@own.audio
