@@ -5,6 +5,16 @@ All notable changes to own.audio Podcasts for Android. The format follows
 
 ## [Unreleased]
 
+- A show found in Discover shows its description and latest episodes, read from its feed,
+  before you follow it; tap an episode for its notes. The catalogue's category reads as a name
+  ("Sports"), not its key. As in podcast-ios.
+- Similar Shows on a found show's page are asked for again once the catalogue is found: a page
+  opened before that showed none.
+- More Like Your Shows and Similar Shows list a show the catalogue knows under several feed
+  addresses once, and leave out a followed show under its other address.
+- Two quick taps on a category, a show or an episode open its page once, and two quick taps on
+  Back go back one page (`NavGuard.kt`).
+
 ## [1.0.4] - 2026-12-06
 
 - Episode translations on own.audio servers that offer them (`modules.translation`), for episodes with a transcript: the episode page has **Translations** — each translation with its state (Translating…, Narrating…, Finishing up…, Failed, with whether anything was charged), read again every few seconds while one is being made. **Translate Episode** asks for the language and voice and shows the price from a free quote; only **Translate** is paid, once per choice (an `Idempotency-Key`; the same language and voice again is the one already made). A finished translation plays as its own item with its own play button, marked Machine translation with the server's personal-use note; its position goes to the translation (`PUT /translation/episodes/{id}/progress`), shared with the family, never to the original episode. No download or share. English and Czech; guide pages updated.

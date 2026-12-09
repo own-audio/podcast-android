@@ -13,7 +13,8 @@ data from it.
 ## What the app sends, and to whom
 
 - **To the publishers of the shows you follow**: the app fetches their feeds, artwork and
-  episodes from wherever the feed says, as every podcast app does. Those hosts see your IP
+  episodes from wherever the feed says, as every podcast app does. A show you open in Discover
+  has its feed fetched too, to list its episodes before you follow it. Those hosts see your IP
   address and what they would see from any player.
 - **To Apple's podcast directory**: when you open Discover, the app asks it for its top shows in
   your country (the country and the category, nothing about you); when you search, the words you

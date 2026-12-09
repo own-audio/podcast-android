@@ -39,6 +39,7 @@
     <string name="sort_new_episodes">New Episodes First</string>
     <string name="sort_recently_followed">Recently Followed</string>
     <string name="cant_be_reached">Can\'t be reached right now</string>
+    <string name="episodes_header">Episodes</string>
     <string name="episodes_cant_load">The episodes can\'t be loaded right now.</string>
     <string name="filter_all">All</string>
     <string name="show_settings">Show Settings</string>

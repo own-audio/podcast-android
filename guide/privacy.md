@@ -12,7 +12,8 @@ and no tracking. The full policy is in
 
 ## What the app talks to
 
-- **The shows you follow**: their feeds, pictures and episodes, from wherever each feed says.
+- **The shows you follow**: their feeds, pictures and episodes, from wherever each feed says. A show
+  you open in Discover has its feed read too, to list its episodes before you follow it.
   Those hosts see your IP address, as with any podcast player.
 - **Apple's podcast directory**, when you use Discover without an own.audio catalog: the
   categories' top shows in your country, and the words you search for. With an own.audio

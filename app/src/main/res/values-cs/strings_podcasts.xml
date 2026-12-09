@@ -39,6 +39,7 @@
     <string name="sort_new_episodes">Nejdřív s novými epizodami</string>
     <string name="sort_recently_followed">Naposledy odebírané</string>
     <string name="cant_be_reached">Teď není dostupný</string>
+    <string name="episodes_header">Epizody</string>
     <string name="episodes_cant_load">Epizody teď nelze načíst.</string>
     <string name="filter_all">Vše</string>
     <string name="show_settings">Nastavení pořadu</string>

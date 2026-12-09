@@ -61,6 +61,7 @@ import audio.own.podcastplayer.podcasts.PlayerContent
 import audio.own.podcastplayer.podcasts.PodcastModel
 import audio.own.podcastplayer.podcasts.ProgressText
 import audio.own.podcastplayer.podcasts.SearchResultContent
+import audio.own.podcastplayer.podcasts.FeedPreview
 import audio.own.podcastplayer.podcasts.ShowContent
 import audio.own.podcastplayer.podcasts.ShowMenu
 import audio.own.podcastplayer.podcasts.ShowSettingsContent
@@ -111,7 +112,7 @@ class ModelActions(
 ) : EpisodeActions, PlayerActions {
     override fun open(item: SourcedEpisode) {
         stash.episodes[item.id] = item
-        nav.navigate(PodcastRoutes.episode(item.id))
+        nav.open(PodcastRoutes.episode(item.id))
     }
 
     override fun play(item: SourcedEpisode) {
@@ -174,12 +175,12 @@ class ModelActions(
 
     fun openShow(show: SourcedShow) {
         stash.shows[show.id] = show
-        nav.navigate(PodcastRoutes.show(show))
+        nav.open(PodcastRoutes.show(show))
     }
 
     fun openResult(result: ShowSearchResult) {
         stash.results[result.id] = result
-        nav.navigate(PodcastRoutes.result(result.id))
+        nav.open(PodcastRoutes.result(result.id))
     }
 }
 
@@ -236,8 +237,8 @@ fun PodcastTabs(container: AppContainer, nav: NavHostController, onSettings: () 
                 onSettings = onSettings,
                 onSource = model::setActiveSource,
                 onRefresh = { scope.launch { model.refresh(asked = true) } },
-                onFindShow = { nav.navigate(PodcastRoutes.DISCOVER) },
-                onAddShow = { nav.navigate(PodcastRoutes.ADD_SHOW) },
+                onFindShow = { nav.open(PodcastRoutes.DISCOVER) },
+                onAddShow = { nav.open(PodcastRoutes.ADD_SHOW) },
                 bottomBar = mini,
             )
             Tab.SHOWS -> ShowsContent(
@@ -245,7 +246,7 @@ fun PodcastTabs(container: AppContainer, nav: NavHostController, onSettings: () 
                 sort = ShowSort.of(sortKey),
                 onSort = { scope.launch { container.preferences.setShowsSort(it.key) } },
                 onOpen = actions::openShow,
-                onAdd = { nav.navigate(PodcastRoutes.ADD_SHOW) },
+                onAdd = { nav.open(PodcastRoutes.ADD_SHOW) },
                 onRefresh = { scope.launch { model.refresh(asked = true) } },
                 bottomBar = mini,
             )
@@ -282,10 +283,10 @@ private fun DiscoverRoute(container: AppContainer, nav: NavHostController, actio
         actions = actions,
         onQuery = vm::setQuery,
         onSubmit = vm::searchNow,
-        onAddByAddress = { nav.navigate(PodcastRoutes.ADD_SHOW) },
+        onAddByAddress = { nav.open(PodcastRoutes.ADD_SHOW) },
         onOpenShow = actions::openShow,
         onOpenResult = actions::openResult,
-        onOpenCategory = { nav.navigate(PodcastRoutes.category(it.key)) },
+        onOpenCategory = { nav.open(PodcastRoutes.category(it.key)) },
         onBack = onBack,
         bottomBar = bottomBar,
     )
@@ -295,7 +296,7 @@ private fun DiscoverRoute(container: AppContainer, nav: NavHostController, actio
 @androidx.annotation.OptIn(UnstableApi::class)
 fun NavGraphBuilder.podcastPages(container: AppContainer, nav: NavHostController) {
     val model = container.podcasts
-    val back: () -> Unit = { nav.popBackStack() }
+    val back: () -> Unit = { nav.back() }
     fun id(entry: androidx.navigation.NavBackStackEntry, name: String = "id") = entry.arguments?.getString(name)?.let(Uri::decode).orEmpty()
 
     composable(PodcastRoutes.SHOW) { entry ->
@@ -327,7 +328,7 @@ fun NavGraphBuilder.podcastPages(container: AppContainer, nav: NavHostController
             sharedWithFamily = sharing?.shared == true,
             canShareWithFamily = sharing?.canChange == true,
             onShareWithFamily = { on -> model.setSharedWithFamily(show, on) { held -> sharing = sharing?.copy(shared = held) } },
-            onSettings = { nav.navigate(PodcastRoutes.showSettings(show)) },
+            onSettings = { nav.open(PodcastRoutes.showSettings(show)) },
             onShareFeed = { shareFeed(context, it) },
             onUnfollow = { model.unfollow(show) { nav.popBackStack() } },
             onOpenResult = actions::openResult,
@@ -465,9 +466,14 @@ fun NavGraphBuilder.podcastPages(container: AppContainer, nav: NavHostController
         LaunchedEffect(state.shows, follow.followed) { vm.showsChanged(state.shows) }
         val existing = state.shows.firstOrNull { it.show.feedUrl == result.feedUrl }
             ?: result.podcastId?.let { podcast -> state.shows.firstOrNull { it.show.id == podcast } }
-        val similar by produceState<List<ShowSearchResult>?>(null, result.feedUrl) { value = model.similarShows(result.feedUrl) }
+        // Asked again once the catalogue is found: a page opened before that got nothing.
+        val similar by produceState<List<ShowSearchResult>?>(null, result.feedUrl, state.catalogueServer) { value = model.similarShows(result.feedUrl) }
+        val preview by produceState<FeedPreview>(FeedPreview.Loading, result.feedUrl) {
+            value = FeedPreview.load(container.feeds, result.feedUrl, model.state.value.isOffline)
+        }
         SearchResultContent(
             result = result,
+            preview = preview,
             follow = follow,
             targets = state.followTargets,
             existing = existing,

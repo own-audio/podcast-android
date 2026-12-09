@@ -56,6 +56,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -71,6 +77,9 @@ import androidx.lifecycle.viewModelScope
 import audio.own.core.designsystem.components.EmptyState
 import audio.own.core.designsystem.theme.LocalPalette
 import audio.own.core.designsystem.theme.Tokens
+import audio.own.kit.feed.FeedDocument
+import audio.own.kit.feed.FeedEpisode
+import audio.own.kit.feed.FeedFetcher
 import audio.own.kit.feed.Mojibake
 import audio.own.podcast.library.CatalogueCategory
 import audio.own.podcast.library.ShowCatalogue
@@ -509,10 +518,41 @@ fun CategoryContent(category: CatalogueCategory, state: CategoryViewModel.State,
 
 // region A search result
 
-/** A show found by searching: about it, Follow On, Follow, and shows like it. */
+/** A found show's feed, read before it is followed, so the listener sees what they would follow. */
+sealed interface FeedPreview {
+    data object Loading : FeedPreview
+    data object Failed : FeedPreview
+    data class Ready(val document: FeedDocument) : FeedPreview {
+        /** As the show means to be heard: a serial from its first episode, any other newest first. */
+        val episodes: List<FeedEpisode>
+            get() {
+                val dated = document.episodes.sortedByDescending { it.publishedAt ?: java.time.Instant.EPOCH }
+                return (if (document.show.isSerial) dated.reversed() else dated).take(30)
+            }
+    }
+
+    companion object {
+        suspend fun load(feeds: FeedFetcher, url: String, offline: Boolean): FeedPreview {
+            if (offline) return Failed
+            return try {
+                when (val answer = feeds.fetch(url)) {
+                    is FeedFetcher.Result.Fetched -> Ready(answer.document)
+                    FeedFetcher.Result.NotModified -> Failed
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                Failed
+            }
+        }
+    }
+}
+
+/** A show found by searching or browsing: about it, Follow On, Follow, its latest episodes and shows like it. */
 @Composable
 fun SearchResultContent(
     result: ShowSearchResult,
+    preview: FeedPreview,
     follow: AddShowViewModel.State,
     targets: List<SourceInfo>,
     existing: SourcedShow?,
@@ -531,9 +571,20 @@ fun SearchResultContent(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs)) {
                 Text(result.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
                 result.author?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.muted) }
-                result.genre?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = palette.muted) }
+                // The catalogue gives its own lowercase key ("sports"); Apple gives a name.
+                result.genre?.takeIf { it.isNotBlank() }?.let { genre -> if (genre == genre.lowercase()) CategoryStyle.label(genre) else genre }?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = palette.muted) }
                 result.episodeCount?.let { Text(pluralStringResource(R.plurals.episodes_count, it, it), style = MaterialTheme.typography.labelMedium, color = palette.muted) }
             }
+        }
+        (preview as? FeedPreview.Ready)?.document?.show?.description?.takeIf { it.isNotBlank() }?.let { about ->
+            Text(
+                linkedText(Mojibake.repair(about), palette.accent),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.muted,
+                maxLines = 6,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = Tokens.Spacing.lg, vertical = Tokens.Spacing.xs).testTag("search.about"),
+            )
         }
         if (targets.size > 1 && existing == null && follow.followed == null) {
             audio.own.podcastplayer.ui.Section(header = stringResource(R.string.follow_on)) { TargetPicker(targets, follow.target, onTarget) }
@@ -551,7 +602,35 @@ fun SearchResultContent(
             }
         }
         follow.error?.let { ErrorLine(it.text(), Modifier.padding(horizontal = Tokens.Spacing.lg)) }
+        Header(stringResource(R.string.episodes_header))
+        when (preview) {
+            FeedPreview.Loading -> Box(Modifier.fillMaxWidth().padding(Tokens.Spacing.lg), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp)) }
+            FeedPreview.Failed -> Text(stringResource(R.string.episodes_cant_load), color = palette.muted, modifier = Modifier.padding(horizontal = Tokens.Spacing.lg))
+            is FeedPreview.Ready -> preview.episodes.forEach { episode -> PreviewEpisodeRow(episode) }
+        }
         if (!similar.isNullOrEmpty()) SimilarShows(similar, onOpenResult)
+    }
+}
+
+/** One episode before the show is followed: its title, date and length; a tap opens its notes. */
+@Composable
+private fun PreviewEpisodeRow(episode: FeedEpisode) {
+    val palette = LocalPalette.current
+    val res = LocalContext.current.resources
+    var open by rememberSaveable(episode.id) { mutableStateOf(false) }
+    val line = listOfNotNull(
+        episode.publishedAt?.let { ProgressText.date(res, it) },
+        episode.durationMs?.takeIf { it > 0 }?.let { ProgressText.length(res, it) },
+    ).joinToString(" · ")
+    Column(
+        Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = Tokens.Spacing.lg, vertical = Tokens.Spacing.sm).testTag("search.preview.episode"),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(Mojibake.repair(episode.title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = if (open) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
+        if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.labelMedium, color = palette.muted)
+        episode.description?.takeIf { it.isNotBlank() }?.let { notes ->
+            Text(Mojibake.repair(notes), style = MaterialTheme.typography.bodySmall, color = palette.muted, maxLines = if (open) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

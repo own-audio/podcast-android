@@ -96,7 +96,7 @@ fun AppRoot(container: AppContainer) {
 private fun AppNavHost(container: AppContainer, nav: NavHostController) {
     val servers by container.servers.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val back: () -> Unit = { nav.popBackStack() }
+    val back: () -> Unit = { nav.back() }
     fun arg(entry: androidx.navigation.NavBackStackEntry) = entry.arguments?.getString("id").orEmpty()
 
     OpenPlayerFromWidget(container) { nav.navigate(PodcastRoutes.PLAYER) { launchSingleTop = true } }

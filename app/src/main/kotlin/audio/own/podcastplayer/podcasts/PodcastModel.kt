@@ -1340,14 +1340,19 @@ class PodcastModel(
         val lists = kotlinx.coroutines.coroutineScope {
             seeds.map { seed -> async { seed.show.title to (runCatching { catalogue.similar(seed.show.feedUrl!!) }.getOrNull().orEmpty()) } }.awaitAll()
         }
-        val seen = _state.value.shows.mapNotNull { it.show.feedUrl?.lowercase() }.toMutableSet()
+        val seen = followedKeys().toMutableSet()
         val out = mutableListOf<Suggestion>()
         var round = 0
         while (out.size < MAX_SUGGESTIONS && lists.any { round < it.second.size }) {
             for ((because, list) in lists) {
                 if (round >= list.size) continue
                 val show = list[round]
-                if (seen.add(show.feedUrl.lowercase())) out += Suggestion(show, because)
+                // A show the catalogue knows under several feed addresses came up twice.
+                val keys = sameShowKeys(show.feedUrl, show.title, show.author)
+                if (keys.none { it in seen }) {
+                    seen += keys
+                    out += Suggestion(show, because)
+                }
             }
             round++
         }
@@ -1358,9 +1363,17 @@ class PodcastModel(
     suspend fun similarShows(feedUrl: String): List<ShowSearchResult>? {
         if (!_state.value.catalogueSuggests || isOffline) return null
         val found = runCatching { catalogue().similar(feedUrl) }.getOrNull() ?: return null
-        val followed = _state.value.shows.mapNotNull { it.show.feedUrl?.lowercase() }.toSet()
-        return found.filter { it.feedUrl.lowercase() !in followed && it.feedUrl != feedUrl }
+        val seen = (followedKeys() + feedUrl.lowercase()).toMutableSet()
+        return found.filter { show ->
+            val keys = sameShowKeys(show.feedUrl, show.title, show.author)
+            if (keys.any { it in seen }) return@filter false
+            seen += keys
+            true
+        }
     }
+
+    private fun followedKeys(): Set<String> =
+        _state.value.shows.flatMapTo(HashSet()) { sameShowKeys(it.show.feedUrl, it.show.title, it.show.author) }
 
     // endregion
 
@@ -1576,4 +1589,13 @@ class PodcastModel(
             else -> UiText(R.string.error_something)
         }
     }
+}
+
+/**
+ * What tells one show from another across feed addresses: the address, and the title with the
+ * author. Catalogues list a show once per feed it ever had.
+ */
+internal fun sameShowKeys(feedUrl: String?, title: String, author: String?): Set<String> = buildSet {
+    add("t:" + title.trim().lowercase() + "|" + author.orEmpty().lowercase())
+    feedUrl?.let { add(it.lowercase()) }
 }

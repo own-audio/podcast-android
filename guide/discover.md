@@ -48,7 +48,8 @@ Type in **Shows and Episodes**. Results appear as you type, in up to three group
 
 ## Following a show you found
 
-Tap a result to see its picture, author and category, then tap **Follow**. If you have a
+Tap a result to see its picture, author, category and description, and its latest episodes,
+read from the show's feed; tap an episode to read its notes. Then tap **Follow**. If you have a
 server that takes new shows, choose where under **Follow On** first. A show you already follow
 says **Following — Open the Show**. Similar Shows appear here too, where the catalog has
 them.
