@@ -1,0 +1,1 @@
+New for the family's admin on an own.audio server: choose who in the family may listen to a show. A show found in Discover shows its description and latest episodes before you follow it. Feedback: hello@own.audio

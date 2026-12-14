@@ -5,6 +5,8 @@ All notable changes to own.audio Podcasts for Android. The format follows
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-14
+
 - **Who Can Listen** on own.audio, for the family's admin: which members may listen to a show,
   a tick each, **Everyone** or **Nobody**. The admin's **Share with the Family** opens it instead
   of sharing with everyone (the show is shared on saving, only with those ticked), and a shared
