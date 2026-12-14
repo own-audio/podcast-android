@@ -45,6 +45,11 @@ leave your current family, and what the other family shares appears instead.
 On a show you added to own.audio, **Share with the Family** in the show's **More** menu makes
 it part of the family's library. See [Shows](shows.md#a-shows-page).
 
+The family's admin can choose who may listen. For the admin, **Share with the Family** opens
+**Who Can Listen** instead of sharing with everyone, and a shared show has **Who Can Listen** in
+its **More** menu. Tick the members who may listen, or **Everyone** or **Nobody**, then **Save**.
+Admins can always listen, so they aren't listed.
+
 ## Devices
 
 Every device signed in to your account, this one marked **This device**, with when each was

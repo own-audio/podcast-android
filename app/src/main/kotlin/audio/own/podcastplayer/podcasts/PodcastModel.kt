@@ -13,6 +13,9 @@ import audio.own.kit.audiobookshelf.DeviceInfo
 import audio.own.kit.gpodder.GPodderClient
 import audio.own.kit.gpodder.GPodderException
 import audio.own.kit.ownaudio.SettingsPatch
+import audio.own.kit.ownaudio.GroupState
+import audio.own.core.designsystem.components.ListenerChoice
+import audio.own.core.designsystem.components.ListenerChoices
 import audio.own.kit.ownaudio.updateSettings as updateAccountSettings
 import audio.own.player.core.SkipIntervals
 import audio.own.player.spoken.SmartRewind
@@ -115,7 +118,13 @@ data class Suggestion(val show: ShowSearchResult, val because: String)
 enum class OfflineReason { CHOSEN, NO_NETWORK }
 
 /** Whether a show of own.audio may be shared with the family here (only by its owner), and whether it is. */
-data class FamilySharing(val canChange: Boolean, val shared: Boolean, val canUnfollow: Boolean = canChange)
+data class FamilySharing(
+    val canChange: Boolean,
+    val shared: Boolean,
+    val canUnfollow: Boolean = canChange,
+    /** The household's admin: Who Can Listen, and Share with the Family opens it. */
+    val canChooseListeners: Boolean = false,
+)
 
 /**
  * The servers' clients and the few things the model tells the servers model, for the kinds
@@ -747,7 +756,27 @@ class PodcastModel(
             canChange = me != null && owner == me,
             shared = source.isSharedWithFamily(show.show.id),
             canUnfollow = source.mayUnfollow(show.show.id, me),
+            canChooseListeners = offlineReason() == null && source.isFamilyAdmin(),
         )
+    }
+
+    /**
+     * Who Can Listen to [show]: the members and what their rules say now. A show of the listener's
+     * own that isn't shared is shared on saving, only with those ticked; [after] gets what the
+     * server then holds.
+     */
+    suspend fun listenerChoices(show: SourcedShow, after: (Boolean) -> Unit = {}): ListenerChoices {
+        val source = ownAudioSource(show.source) ?: throw IllegalStateException("not own.audio")
+        val audience = source.showAudience(show.show.id)
+        return ListenerChoices(
+            choices = audience.choices.map { ListenerChoice(it.member.userId, it.member.name, it.state == GroupState.SOME) },
+            allowed = audience.initiallyAllowed,
+            itemCount = 1,
+            sharesFirst = audience.privateIds.isNotEmpty(),
+        ) { allowed ->
+            source.saveShowAudience(audience, allowed)
+            after(source.isSharedWithFamily(show.show.id))
+        }
     }
 
     /** Shares the show with the family, or keeps it to its owner; [after] gets what the server holds. */

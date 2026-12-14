@@ -1,5 +1,7 @@
 package audio.own.podcastplayer.podcasts
 
+import audio.own.core.designsystem.components.ListenerChoices
+import audio.own.core.designsystem.components.WhoCanListenSheet
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -287,12 +289,16 @@ fun ShowContent(
     /** The show's owner on own.audio can share it with the family, or keep it to themselves. */
     canShareWithFamily: Boolean = false,
     onShareWithFamily: (Boolean) -> Unit = {},
+    /** The household's admin on own.audio: Who Can Listen, and Share with the Family opens it. */
+    canChooseListeners: Boolean = false,
+    listenerChoices: suspend () -> ListenerChoices = { throw IllegalStateException() },
 ) {
     val palette = LocalPalette.current
     val links = androidx.compose.ui.platform.LocalUriHandler.current
     var filter by remember { mutableStateOf(EpisodeFilter.ALL) }
     var open by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
+    var choosingListeners by remember { mutableStateOf(false) }
     val title = Mojibake.repair(show.show.title)
     Page(
         title = title,
@@ -312,7 +318,18 @@ fun ShowContent(
                             text = { Text(stringResource(R.string.share_with_the_family)) },
                             leadingIcon = { Icon(Icons.Filled.Groups, null) },
                             trailingIcon = { if (sharedWithFamily) Icon(Icons.Filled.Check, contentDescription = stringResource(SR.string.selected)) },
-                            onClick = { open = false; onShareWithFamily(!sharedWithFamily) },
+                            onClick = {
+                                open = false
+                                // A household admin chooses who in the family; anyone else shares with all of it.
+                                if (!sharedWithFamily && canChooseListeners) choosingListeners = true else onShareWithFamily(!sharedWithFamily)
+                            },
+                        )
+                    }
+                    if (canChooseListeners && sharedWithFamily) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(SR.string.who_can_listen)) },
+                            leadingIcon = { Icon(Icons.Filled.Groups, null) },
+                            onClick = { open = false; choosingListeners = true },
                         )
                     }
                     menu.feed?.let { feed ->
@@ -386,6 +403,7 @@ fun ShowContent(
             }
         }
     }
+    if (choosingListeners) WhoCanListenSheet(title, load = listenerChoices, onDismiss = { choosingListeners = false }, onSaved = {})
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },

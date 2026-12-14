@@ -328,6 +328,8 @@ fun NavGraphBuilder.podcastPages(container: AppContainer, nav: NavHostController
             sharedWithFamily = sharing?.shared == true,
             canShareWithFamily = sharing?.canChange == true,
             onShareWithFamily = { on -> model.setSharedWithFamily(show, on) { held -> sharing = sharing?.copy(shared = held) } },
+            canChooseListeners = sharing?.canChooseListeners == true,
+            listenerChoices = { model.listenerChoices(show) { held -> sharing = sharing?.copy(shared = held) } },
             onSettings = { nav.open(PodcastRoutes.showSettings(show)) },
             onShareFeed = { shareFeed(context, it) },
             onUnfollow = { model.unfollow(show) { nav.popBackStack() } },

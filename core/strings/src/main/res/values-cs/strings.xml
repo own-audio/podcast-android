@@ -235,4 +235,18 @@
         <item quantity="many">%d dne</item>
         <item quantity="other">%d dní</item>
     </plurals>
+    <string name="who_can_listen">Kdo to smí poslouchat</string>
+    <string name="who_can_listen_everyone">Všichni</string>
+    <string name="who_can_listen_nobody">Nikdo</string>
+    <string name="who_can_listen_some">Část</string>
+    <string name="who_can_listen_no_members">Nejsou tu další členové, pro které by to šlo nastavit.</string>
+    <string name="who_can_listen_shares_first">Uložením se to sdílí s rodinou, jen se zaškrtnutými.</string>
+    <string name="who_can_listen_admins">Správci to smí poslouchat vždy.</string>
+    <string name="who_can_listen_failed">Nepodařilo se změnit, kdo to smí poslouchat.</string>
+    <plurals name="who_can_listen_applies">
+        <item quantity="one">Platí pro tuto jednu položku.</item>
+        <item quantity="few">Platí pro všechny %d položky. Co se přidá později, se řídí výchozím nastavením každého člena.</item>
+        <item quantity="many">Platí pro všech %d položek. Co se přidá později, se řídí výchozím nastavením každého člena.</item>
+        <item quantity="other">Platí pro všech %d položek. Co se přidá později, se řídí výchozím nastavením každého člena.</item>
+    </plurals>
 </resources>

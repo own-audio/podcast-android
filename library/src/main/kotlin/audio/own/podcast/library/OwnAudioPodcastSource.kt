@@ -5,6 +5,10 @@ package audio.own.podcast.library
 import audio.own.kit.feed.FeedValues
 import audio.own.kit.feed.HtmlText
 import audio.own.kit.ownaudio.Change
+import audio.own.kit.ownaudio.GroupAudience
+import audio.own.kit.ownaudio.MediaKind
+import audio.own.kit.ownaudio.groupAudience
+import audio.own.kit.ownaudio.saveGroupAudience
 import audio.own.kit.ownaudio.DirectoryCategory
 import audio.own.kit.ownaudio.DirectoryPreview
 import audio.own.kit.ownaudio.DirectoryShow
@@ -412,8 +416,24 @@ class OwnAudioPodcastSource(
         val podcast = catalogue().podcasts[showId] ?: return false
         if (me != null && podcast.ownerId == me) return true
         if (podcast.visibility != "family") return false
+        return isFamilyAdmin()
+    }
+
+    /** Whether this account is its household's admin; a failed ask is not remembered. */
+    suspend fun isFamilyAdmin(): Boolean {
         val role = familyRole ?: runCatching { translating { client.me() }.family.role }.getOrNull()?.also { familyRole = it }
         return role == "admin"
+    }
+
+    /** The members a household admin can let hear the show, and what their rules say of it now. */
+    suspend fun showAudience(showId: String): GroupAudience {
+        val shared = isSharedWithFamily(showId)
+        return translating { client.groupAudience(MediaKind.PODCAST, if (shared) listOf(showId) else emptyList(), if (shared) emptyList() else listOf(showId)) }
+    }
+
+    /** Shares the show if it isn't yet, then lets [allowed] members hear it and nobody else of the family. */
+    suspend fun saveShowAudience(audience: GroupAudience, allowed: Set<String>) {
+        translating { client.saveGroupAudience(audience, allowed) { ids -> ids.forEach { setSharedWithFamily(it, true) } } }
     }
 
     /** How many episodes of each show the listener hasn't finished, for the Shows grid. */

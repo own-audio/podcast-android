@@ -42,7 +42,8 @@ The **More** menu (three dots) at the top has:
 | **Show Settings** | This show's own settings, below. |
 | **Website** | The show's website, when the feed gives one. |
 | **Share Feed** | Shares the feed address through Android's share sheet. |
-| **Share with the Family** | own.audio, for a show you added: the rest of your family gets it too. |
+| **Share with the Family** | own.audio, for a show you added: the rest of your family gets it too. For the family's admin it asks **Who Can Listen** first. |
+| **Who Can Listen** | own.audio, the family's admin, for a show the family shares: which members may listen. |
 | **Unfollow** | Shows on this device, and on own.audio a show you added (or, as the family's admin, a show the family shares). Asks first; the show's episodes, positions, downloads and Up Next entries are removed. On own.audio, a show the family shares leaves their library too. |
 
 Shows from an Audiobookshelf server can't be unfollowed from the app; manage them on the

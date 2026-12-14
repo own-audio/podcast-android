@@ -5,6 +5,15 @@ All notable changes to own.audio Podcasts for Android. The format follows
 
 ## [Unreleased]
 
+- **Who Can Listen** on own.audio, for the family's admin: which members may listen to a show,
+  a tick each, **Everyone** or **Nobody**. The admin's **Share with the Family** opens it instead
+  of sharing with everyone (the show is shared on saving, only with those ticked), and a shared
+  show has it in the **More** menu. It writes the server's per-member exceptions with
+  `GET /api/v1/family/members/{id}/access` read fresh before each
+  `PUT /api/v1/family/members/{id}/grants`, keeping each member's other exceptions and storing
+  only what differs from their default. These two calls are the app's only `/api/v1` ones: the
+  server keeps per-member access on v1 by design. Admins, members not active and pending
+  invitations aren't listed. Not on Audiobookshelf or gPodder.
 - A show found in Discover shows its description and latest episodes, read from its feed,
   before you follow it; tap an episode for its notes. The catalogue's category reads as a name
   ("Sports"), not its key. As in podcast-ios.

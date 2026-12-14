@@ -412,6 +412,32 @@ class OwnAudioPodcastSourceTest {
     }
 
     @Test
+    fun `a household admin chooses who may hear a show, a private one shared first`() = runBlocking {
+        val server = server().podcast("p1")
+        server.routes = { request ->
+            when (request.method to request.url.encodedPath) {
+                "GET" to "/api/v2/me" -> json("""{"id":"u1","email":"a@example.com","display_name":"A","family":{"id":"f1","role":"admin"}}""")
+                "GET" to "/api/v2/family/members" -> json("""[{"user_id":"u1","display_name":"A","role":"admin"},{"user_id":"jana","display_name":"Jana"}]""")
+                "GET" to "/api/v1/family/members/jana/access" -> json("""{"user_id":"jana","policies":[{"media_kind":"podcast","policy":"deny_all"}],"grants":[]}""")
+                "PUT" to "/api/v1/family/members/jana/grants" -> status(204)
+                "PUT" to "/api/v2/podcasts/p1/visibility" -> json(request.text())
+                else -> null
+            }
+        }
+        val admin = source(server)
+        admin.shows()
+        assertTrue(admin.isFamilyAdmin())
+        val audience = admin.showAudience("p1")
+        assertEquals(listOf("p1"), audience.privateIds)
+        assertEquals(listOf("jana"), audience.choices.map { it.member.userId })
+        admin.saveShowAudience(audience, setOf("jana"))
+        val calls = server.stub.calls
+        assertTrue("shared first", calls.indexOf("PUT /api/v2/podcasts/p1/visibility") < calls.indexOf("PUT /api/v1/family/members/jana/grants"))
+        assertEquals("""{"allow":["p1"],"deny":[],"media_kind":"podcast"}""", server.stub.requests.last().text())
+        assertTrue(admin.isSharedWithFamily("p1"))
+    }
+
+    @Test
     fun `sharing with the family, and the unplayed counts`() = runBlocking {
         val server = library()
         server.routes = { request ->

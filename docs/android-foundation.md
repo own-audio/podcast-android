@@ -32,9 +32,12 @@ Taken from the iOS apps and kept here word for word in spirit:
 1. **One app, many servers.** Each app speaks own.audio and the third-party servers its iOS
    sibling speaks. A feature a server lacks is **hidden, not broken**: screens ask the source what
    it can do (`Capabilities`), never the server kind.
-2. **own.audio on `/api/v2` only.** There is no `/api/v1` code in these apps at all, no
-   fallback, and no Subsonic path into own.audio. The iOS apps still call v1 in a few places
-   (§5.4). Each of those calls has a v2 replacement, and Android uses the replacement from the start.
+2. **own.audio on `/api/v2` only.** No fallback to `/api/v1` and no Subsonic path into
+   own.audio. The iOS apps still call v1 in a few places (§5.4). Each of those calls has a v2
+   replacement, and Android uses the replacement from the start. The one exception is a
+   family admin's Who Can Listen: the server keeps per-member access on v1 by design, so
+   `kit/ownaudio` `Access.kt` reads `GET /api/v1/family/members/{id}/access` and writes
+   `PUT /api/v1/family/members/{id}/grants`, with the v2 token, and nothing else on v1.
 3. **own.audio is one server among the others, never a funnel.** It gets the first card on the
    welcome screen because it is the only way to use the app without running a server. Beyond
    that it is not preferred anywhere.

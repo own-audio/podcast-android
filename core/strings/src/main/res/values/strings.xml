@@ -233,4 +233,16 @@
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
+    <string name="who_can_listen">Who Can Listen</string>
+    <string name="who_can_listen_everyone">Everyone</string>
+    <string name="who_can_listen_nobody">Nobody</string>
+    <string name="who_can_listen_some">Some</string>
+    <string name="who_can_listen_no_members">There are no other members to set this for.</string>
+    <string name="who_can_listen_shares_first">Saving shares it with the family, only with those ticked.</string>
+    <string name="who_can_listen_admins">Admins can always listen.</string>
+    <string name="who_can_listen_failed">Couldn\'t change who can listen.</string>
+    <plurals name="who_can_listen_applies">
+        <item quantity="one">Applies to this one item.</item>
+        <item quantity="other">Applies to all %d items in it. Anything added later follows each member\'s own default.</item>
+    </plurals>
 </resources>
